@@ -1,6 +1,6 @@
 # Bolvi | Android auto-reply assistant
 
-**[Download Bolvi 2.0.2 for Android](https://github.com/Adarsh130/Bolvi/releases/download/v2.0.2/Bolvi-2.0.2.apk)** · [Screenshots](#screenshots) · [Installation guide](#installation-guide) · [Troubleshooting](#troubleshooting) · [Developer guide](#developer-guide)
+**[Download Bolvi 2.0.2 for Android](https://github.com/Adarsh130/Bolvi/releases/download/v2.0.2/Bolvi-2.0.2.apk)** · [Screenshots](#screenshots) · [Installation guide](#installation-guide) · [Troubleshooting](#troubleshooting) · [Developer guide](#developer-guide) · [License](LICENSE)
 
 Bolvi drafts replies to one-to-one messages on **WhatsApp, Instagram and Facebook Messenger**. It uses your Gemini API key and Android’s notification reply button. Review drafts before sending, or let Bolvi respond automatically during the hours you choose.
 
@@ -47,6 +47,12 @@ SHA-256 for the signed Bolvi 2.0.2 APK
 
 > **Before you start**  
 > Fresh installs start paused with all messaging apps off. **Full auto** is the default mode and sends without review once started. Both modes send eligible text to Gemini before you can review a draft. Keep sensitive or confidential conversations out of automation. Use **Pause replies** on Home to stop.
+
+## License
+
+Copyright © 2026 Adarsh Paswan. All rights reserved.
+
+The [Bolvi Proprietary License](LICENSE) allows you to install and run official builds for your own use, including internal business use. For source code reuse, modifications or redistribution, [request written permission](mailto:adarshpaswan314@gmail.com).
 
 ## Developer guide
 
