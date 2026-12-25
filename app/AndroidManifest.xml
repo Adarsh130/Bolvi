@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.adarshpaswan.bolvi" android:versionCode="8" android:versionName="2.0.2">
+<uses-sdk android:minSdkVersion="28" android:targetSdkVersion="36"/>
+<uses-permission android:name="android.permission.INTERNET"/>
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+<queries>
+ <package android:name="com.instagram.android"/>
+ <package android:name="com.whatsapp"/>
+ <package android:name="com.facebook.orca"/>
+ <package android:name="com.facebook.katana"/>
+</queries>
+<application android:debuggable="false" android:enableOnBackInvokedCallback="false" android:icon="@mipmap/launcher" android:label="Bolvi" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/Theme">
+<activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize">
+<intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+</activity>
+<receiver android:name=".DraftReceiver" android:exported="false"/>
+<service android:name=".Listener" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="false">
+<intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+</service></application></manifest>
+
+
+
+
+
