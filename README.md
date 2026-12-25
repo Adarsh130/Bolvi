@@ -1,8 +1,56 @@
 # Bolvi | Android auto-reply assistant
 
-**Agent handoff for premium source v2.0.2 (versionCode 8)** · [Code map](#code-map) · [Reply pipeline](#reply-pipeline) · [Build](#build) · [Tests](#tests) · [Troubleshooting](#troubleshooting) · [Roadmap](#roadmap)
+**[Download Bolvi 2.0.2 for Android](https://github.com/Adarsh130/Bolvi/releases/download/v2.0.2/Bolvi-2.0.2.apk)** · [Screenshots](#screenshots) · [Installation guide](#installation-guide) · [Troubleshooting](#troubleshooting) · [Developer guide](#developer-guide)
 
-Bolvi handles eligible one-to-one text notifications on Android. It generates a short reply with the owner's Gemini API key and hands it to the messaging app through Android's inline reply action. Full auto sends without review. Approve before send waits for a Send action. Preview lets the owner try sample conversations without sending anything to a contact.
+Bolvi drafts replies to one-to-one messages on **WhatsApp, Instagram and Facebook Messenger**. It uses your Gemini API key and Android’s notification reply button. Review drafts before sending, or let Bolvi respond automatically during the hours you choose.
+
+## Screenshots
+
+Captured on a **Realme 7** with an offline demo build of Bolvi 2.0.2. Profile details, conversations, connection status and activity are examples. Select any image to view it at full resolution.
+
+| Home | Activity | Preview |
+| :---: | :---: | :---: |
+| [![Home with pause and resume controls](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Activity with a ring chart and app filters](docs/screenshots/activity.png)](docs/screenshots/activity.png) | [![Preview with tone and language choices](docs/screenshots/preview.png)](docs/screenshots/preview.png) |
+| **Settings** | **Profile** | **Schedule** |
+| [![Dark mode reply settings](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![Profile editor with sample details](docs/screenshots/profile.png)](docs/screenshots/profile.png) | [![Daily schedule and weekday selection](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) |
+
+## Installation guide
+
+You’ll need **Android 9 or newer**, an internet connection, your own Gemini API key and a supported messaging app with notifications and inline replies enabled. This release is intended for adults handling authorized business conversations with adults who know AI is involved.
+
+### Install or update the app
+
+1. On your phone, sign in to GitHub with an account that has access to this private repository. If a download link shows **404**, check which account is signed in.
+2. [Download Bolvi-2.0.2.apk](https://github.com/Adarsh130/Bolvi/releases/download/v2.0.2/Bolvi-2.0.2.apk) or open the [release page](https://github.com/Adarsh130/Bolvi/releases/tag/v2.0.2) and select **Bolvi-2.0.2.apk** under **Assets**. The source archives are for developers.
+3. Open the APK from **Downloads**. If Android prompts you, allow installation from the browser or file manager you used. You can turn that permission off again after installation.
+4. Tap **Install** for a new installation or **Update** if you already have Bolvi. Open the app and check Home. Updates retain your settings, including whether auto-reply is active. If an update fails, keep your existing installation and check the [troubleshooting guide](#troubleshooting).
+
+<details>
+<summary>Verify the APK download (optional)</summary>
+
+SHA-256 for the signed Bolvi 2.0.2 APK
+
+```text
+8a002b718c177e3bb2eabadeb7fadc639dfbe9839a358b81883545a501545494
+```
+
+</details>
+
+### Set up your first reply
+
+1. Fill out your profile or skip it. You can change your name, tone and language later under **Settings → My profile**.
+2. Go to **Settings → Gemini connection**. Enter your key and tap **Verify & save**. Key verification and previews use Gemini and can incur charges. Use a paid project for personal information.
+3. Try **Preview** with a fictional message. Tap **Generate reply** to see how it sounds without sending anything to a contact.
+4. Open **Settings → Reply mode**. Choose **Approve before send** to review drafts on Home. Allow draft notifications if you also want **Send** and **Skip** actions in your notification tray.
+5. Open **Settings → Notification access**, review the disclosure, then grant Bolvi notification access in Android settings. This permission lets Bolvi read notifications and is separate from permission to display drafts.
+6. Return to **Home**, enable only the messaging apps you want and confirm **Resume replies**. Check **Activity** after the next eligible message. **Replied** means Bolvi handed the reply to the messaging app. Check the chat for delivery.
+
+> **Before you start**  
+> Fresh installs start paused with all messaging apps off. **Full auto** is the default mode and sends without review once started. Both modes send eligible text to Gemini before you can review a draft. Keep sensitive or confidential conversations out of automation. Use **Pause replies** on Home to stop.
+
+## Developer guide
+
+**v2.0.2 · versionCode 8** · [Code map](#code-map) · [Reply pipeline](#reply-pipeline) · [Build](#build) · [Tests](#tests) · [Roadmap](#roadmap)
 
 | Project fact | Value |
 | --- | --- |
@@ -11,8 +59,8 @@ Bolvi handles eligible one-to-one text notifications on Android. It generates a 
 | Release identity | `com.adarshpaswan.bolvi` · launcher `.Main` · service `.Listener` |
 | Platform | Android 9+ (min 28), compile and target API 36 |
 | Stack | Native Java, Android Views, XML resources, PowerShell, Android SDK tools |
-| Release files | APK and AAB builds are kept locally · [Public signing certificate](release/bolvi-public.pem) |
-| Distribution state | Premium source tested with an isolated emulator build. Version 2.0.1 was signed and installed on the Realme 7. Store submission and approval are unconfirmed. |
+| Release files | [GitHub Releases](https://github.com/Adarsh130/Bolvi/releases) · [Public signing certificate](release/bolvi-public.pem) |
+| Distribution state | Version 2.0.2 was signed and installed on the Realme 7. Store submission and approval are unconfirmed. |
 | Store assets | [Icon](store/icon-512.png) · [Feature graphic](store/feature-1024x500.png) · [Privacy page](store/privacy.html) |
 
 ## Premium changes and safety boundaries
@@ -270,7 +318,7 @@ For v1.0.4, the retry suite, APK identity, signature, alignment, AAB signature a
 - [ ] Host the privacy page publicly, verify its contact details and keep the app and hosted versions in sync. Confirm the stated feedback retention process, currently up to 90 days with documented exceptions.
 - [ ] Decide how to operate in-app reporting. Configure and test a real HTTPS endpoint, review workflow and deletion process before relying on it. The email fallback requires another app.
 - [ ] Check current store and Gemini requirements before submission. Review notification access, automatic messaging, adult use, AI reporting, personal data processing, reviewer access, content rating and data safety disclosures. Do not claim all processing is local.
-- [ ] Confirm store identity, package availability, upload and distribution key strategy, release notes, listings and required graphics. Screenshots were deferred at the owner's request.
+- [ ] Confirm store identity, package availability, upload and distribution key strategy, release notes, listings and required graphics. Review the [Realme 7 screenshots](#screenshots) against the target store’s requirements.
 - [ ] Test the signed candidate on representative Android versions using authorized test accounts. Obtain owner approval before publishing.
 
 ## Roadmap
