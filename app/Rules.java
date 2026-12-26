@@ -1,6 +1,10 @@
 package com.adarshpaswan.bolvi;
 import java.time.*;
 final class Rules {
+ static final int REPLY_ATTEMPTS_PER_MINUTE=15;
+ static int attemptsInWindow(long now,long start,int count){
+  return now<start||now-start>=60000L?0:count;
+ }
  static boolean directWhatsApp(String pkg,String shortcut,String tag,boolean personal){
   return personal&&"com.whatsapp".equals(pkg)&&shortcut!=null&&tag!=null
    &&shortcut.matches("[0-9]{5,24}@(lid|s[.]whatsapp[.]net)")

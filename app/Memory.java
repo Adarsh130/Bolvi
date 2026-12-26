@@ -37,7 +37,9 @@ final class Memory {
   if(shortcut.isEmpty()&&peer.isEmpty())return "";
   return "t."+hash(new JSONArray().put(pkg).put(user).put(account).put(shortcut).put(peer).toString());
  }
+ static long window(Context c){return c.getSharedPreferences("gemini",0).getInt("contextDays",30)*86400000L;}
  static class Chat {
+  long contextWindow=KEEP;
   String id="",label="";
   long now=System.currentTimeMillis();
   JSONObject data=new JSONObject();
@@ -61,13 +63,13 @@ final class Memory {
    ArrayList<JSONObject> items=new ArrayList<>();
    for(int i=0;i<rows.length();i++){
     JSONObject o=rows.getJSONObject(i);
-    if(o.getLong("at")>=now-KEEP)items.add(o);
+    if(o.getLong("at")>=now-contextWindow)items.add(o);
    }
    Collections.sort(items,(a,b)->Long.compare(a.optLong("at"),b.optLong("at")));
    rows=new JSONArray();
    JSONObject facts=data.optJSONObject("facts");if(facts==null)facts=new JSONObject();
-   for(String[] field:PROFILE)if(data.optLong(field[0]+"At")<now-KEEP)facts.remove(field[0]);
-   String relation=data.optLong("relAt")>=now-KEEP?data.optString("relationship","unknown"):"unknown";
+   for(String[] field:PROFILE)if(data.optLong(field[0]+"At")<now-contextWindow)facts.remove(field[0]);
+   String relation=data.optLong("relAt")>=now-contextWindow?data.optString("relationship","unknown"):"unknown";
    for(JSONObject o:items){
     String text=o.getString("text"),kind=o.getString("role");
     long at=o.getLong("at");
@@ -175,7 +177,11 @@ final class Memory {
    Person sender=m.getSenderPerson();
    chat.add(m.getTimestamp(),sender==null||Listener.same(sender,me)?"owner":"contact",m.getText().toString());
   }
-  chat.organize();save(c,chat,epoch);return chat;
+  chat.organize();save(c,chat,epoch);
+  // Keep local retention independent from the shorter Gemini context window.
+  chat.contextWindow=window(c);
+  if(chat.contextWindow<KEEP)chat.organize();
+  return chat;
  }
  static synchronized void recordReply(Context c,Chat thread,long when,String answer,long epoch)throws Exception{
   if(!enabled(c)||epoch(c)!=epoch||!db(c).contains(thread.id))return;
@@ -189,19 +195,24 @@ final class Memory {
   prune(c);
   StringBuilder profile=new StringBuilder(),relations=new StringBuilder();
   int contacts=0,messages=0,owner=0;
+  long cutoff=System.currentTimeMillis()-window(c);
   HashSet<String> facts=new LinkedHashSet<>();
   for(String k:db(c).getAll().keySet()){
    if(!k.startsWith("t."))continue;
    JSONObject record=new JSONObject(Vault.open(db(c).getString(k,"")));
    String app=Channels.names[record.getInt("channel")];
    JSONArray rows=record.getJSONArray("rows");
-   contacts++;messages+=rows.length();
-   for(int i=0;i<rows.length();i++)if("owner".equals(rows.getJSONObject(i).optString("role")))owner++;
+   int count=0;
+   for(int i=0;i<rows.length();i++)if(rows.getJSONObject(i).optLong("at")>=cutoff){
+    count++;if("owner".equals(rows.getJSONObject(i).optString("role")))owner++;
+   }
+   if(count==0)continue;
+   contacts++;messages+=count;
    JSONObject learned=record.getJSONObject("facts");
-   for(String[] f:PROFILE)if(learned.has(f[0])&&record.optLong(f[0]+"At")>=System.currentTimeMillis()-KEEP)
+   for(String[] f:PROFILE)if(learned.has(f[0])&&record.optLong(f[0]+"At")>=cutoff)
     facts.add(f[0]+" · "+learned.getString(f[0]));
    relations.append("\n\n").append(app).append("  ·  ").append(record.optString("label","Chat")).append("\n")
-    .append(rows.length()).append(" messages  ·  ").append(record.optString("relationship","unknown"));
+    .append(count).append(" messages  ·  ").append(record.optLong("relAt")>=cutoff?record.optString("relationship","unknown"):"unknown");
   }
   for(String f:facts)profile.append("\n").append(f);
   return contacts+" saved chats  ·  "+messages+" messages\n"+owner+" messages from you\n\nProfile hints"+(facts.isEmpty()?"\nWaiting for clear statements from your own messages.":profile.toString())+"\n\nChat tone"+(contacts==0?"\nNo stable chat IDs yet.":relations.toString());

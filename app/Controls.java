@@ -10,7 +10,10 @@ final class Controls {
   // A legacy WhatsApp exclusion may be keyed by an account/peer pair.
   // If it cannot be mapped safely, never let a missing account bypass it.
   if(id.startsWith("w.")&&unresolvedBlock(p))return false;
-  return open(p)&&Rules.allowed(id,p.getBoolean("block."+id,false),p.getLong("manual."+id,0),p.getInt("cool",0),System.currentTimeMillis());
+  return open(p)&&!cooling(p,id)&&Rules.allowed(id,p.getBoolean("block."+id,false),p.getLong("manual."+id,0),p.getInt("cool",0),System.currentTimeMillis());
+ }
+ static boolean cooling(SharedPreferences p,String id){
+  return !id.isEmpty()&&!Rules.allowed(id,false,p.getLong("auto."+id,0),p.getInt("between",0),System.currentTimeMillis());
  }
  static boolean unresolvedBlock(SharedPreferences p){
   for(String key:p.getAll().keySet())if(key.startsWith("block.t.")&&p.getBoolean(key,false)){
@@ -37,7 +40,7 @@ final class Controls {
    e.apply();
    int count=0;
    for(String key:ids(p))if(!p.getBoolean("block."+key,false)&&++count>100)
-    p.edit().remove("who."+key).remove("recent."+key).apply();
+    p.edit().remove("who."+key).remove("recent."+key).remove("auto."+key).apply();
   }catch(Exception ignored){}
  }
 }

@@ -23,7 +23,7 @@ final class ActivityLog {
    if(reason.contains("Sensitive")||reason.contains("sensitive"))return "Sensitive or unsupported message";
    if(reason.contains("group chat"))return "Group chat";
    if(reason.equals("Notification changed. Skipped."))return "Chat changed before sending";
-   if(reason.equals("Rate limit reached"))return "Five messages in one minute";
+   if(reason.equals("Rate limit reached"))return "One-minute reply limit reached";
    if(reason.startsWith("Skipped · "))return reason.substring(10);
    if(reason.contains("Interrupted"))return "Service restarted before sending";
    return reason;

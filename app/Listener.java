@@ -200,7 +200,7 @@ public class Listener extends NotificationListenerService{
   }
   if(!Controls.open(p)){status(ch,"Skipped · Outside schedule");return;}
   if(who.startsWith("w.")&&Controls.unresolvedBlock(p)){status(ch,"Skipped · Cannot verify earlier WhatsApp exclusion");return;}
-  if(!Controls.eligible(p,who)){status(ch,p.getBoolean("block."+who,false)?"Skipped · Excluded contact":"Skipped · Manual takeover");return;}
+  if(!Controls.eligible(p,who)){status(ch,p.getBoolean("block."+who,false)?"Skipped · Excluded contact":Controls.cooling(p,who)?"Skipped · Cooldown":"Skipped · Manual takeover");return;}
   worker.execute(()->{
    try{
     String encrypted=Vault.seal(Channels.names[ch]+" · "+name);
@@ -237,9 +237,11 @@ public class Listener extends NotificationListenerService{
   main.postDelayed(()->{
    if(!active(start,g,id,ch,since))return;
    long now=System.currentTimeMillis();
-   if(now-p.getLong("window",0)>60000)p.edit().putLong("window",now).putInt("count",0).apply();
-   if(p.getInt("count",0)>=5){ActivityLog.record(p,ch,"Rate limit reached",who);return;}
-   p.edit().putInt("count",p.getInt("count",0)+1).apply();
+   int attempts=Rules.attemptsInWindow(now,p.getLong("window",0),p.getInt("count",0));
+   if(attempts>=Rules.REPLY_ATTEMPTS_PER_MINUTE){ActivityLog.record(p,ch,"Rate limit reached",who);return;}
+   SharedPreferences.Editor budget=p.edit().putInt("count",attempts+1);
+   if(attempts==0)budget.putLong("window",now);
+   budget.apply();
    network.execute(()->{
     if(!active(start,g,id,ch,since))return;
     try{
@@ -282,6 +284,7 @@ public class Listener extends NotificationListenerService{
          Bundle b=new Bundle();b.putCharSequence(input(a,pkg).getResultKey(),answer);
          Intent data=new Intent();RemoteInput.addResultsToIntent(a.getRemoteInputs(),data,b);
          a.actionIntent.send(this,0,data);
+         if(p.getInt("between",0)>0)p.edit().putLong("auto."+who,System.currentTimeMillis()).apply();
          String echo=who+Memory.hash(answer);long sentAt=System.currentTimeMillis();
          echoes.put(echo,sentAt);main.postDelayed(()->echoes.remove(echo,sentAt),3600000);
          if(thread!=null&&thread.durable){
@@ -300,7 +303,7 @@ public class Listener extends NotificationListenerService{
      });
     }catch(Exception e){main.post(()->{if(active(start,g,id,ch,since))ActivityLog.record(p,ch,error(e),who);});}
    });
-  },2200);
+  },p.getBoolean("batch",false)?8000:2200);
  }
  boolean active(long start,long g,String id,int ch,long since){String who=owners.getOrDefault(id,"");return connected&&Objects.equals(latest.get(who),g)&&Controls.eligible(p,who)&&Channels.live(p,ch)&&p.getLong("since"+ch,0)==since&& Objects.equals(pending.get(id),g)&&p.getBoolean("personal",false)&&p.getLong("start",0)==start&&p.getInt("mode",0)>0;}
  boolean stillCurrent(StatusBarNotification original){

@@ -5,6 +5,15 @@ public final class RulesTest {
  static ZonedDateTime monday=ZonedDateTime.parse("2026-01-05T00:00:00Z");
  static boolean overnight(int mins){return Rules.window(monday.plusMinutes(mins),1,1320,120);}
  public static void main(String[] args)throws Exception{
+  int attempts=0;
+  for(int i=0;i<15;i++){
+   attempts=Rules.attemptsInWindow(1000+i*4000,1000,attempts);
+   assert attempts<Rules.REPLY_ATTEMPTS_PER_MINUTE;
+   attempts++;
+  }
+  assert Rules.attemptsInWindow(60999,1000,attempts)>=Rules.REPLY_ATTEMPTS_PER_MINUTE;
+  assert Rules.attemptsInWindow(61000,1000,attempts)==0;
+  assert Rules.attemptsInWindow(999,1000,attempts)==0;
   String tag="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
   assert Rules.directWhatsApp("com.whatsapp","123456789012345@lid",tag,true);
   assert Rules.directWhatsApp("com.whatsapp","123456789012345@lid",tag+"\n",true);
