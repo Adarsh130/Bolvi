@@ -263,6 +263,7 @@ public class Listener extends NotificationListenerService{
        main.post(()->{if(active(start,g,id,ch,since))ActivityLog.record(p,ch,"Retrying Gemini",who);});
        Thread.sleep(ms);
       },s.getPostTime()+86000L);
+     final String sealedReply=ActivityLog.prepareReply(p,answer);
      main.post(()->{
       if(!active(start,g,id,ch,since)||epoch!=Memory.epoch(this)||revision!=p.getLong("memoryRevision",0))return;
       p.edit().putString(slot,token).putLong(slot+"time",System.currentTimeMillis()).apply();
@@ -292,7 +293,7 @@ public class Listener extends NotificationListenerService{
           worker.execute(()->{try{Memory.recordReply(this,thread,when,answer,epoch);}catch(Exception ignored){}});
          }
          p.edit().putLong("handoff"+ch,System.currentTimeMillis()).apply();
-         ActivityLog.record(p,ch,"Reply passed to app",who);return;
+         ActivityLog.handedOff(p,ch,who,sealedReply);return;
         }
         ActivityLog.record(p,ch,"Notification changed. Skipped.",who);
        }catch(Exception e){ActivityLog.record(p,ch,"Direct reply failed",who);}

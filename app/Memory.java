@@ -191,30 +191,41 @@ final class Memory {
   latest.rows=latest.data.getJSONArray("rows");
   latest.add(when,"assistant",answer);latest.organize();save(c,latest,epoch);
  }
- static synchronized String summary(Context c)throws Exception{
+ static final class Tone {
+  final int channel,count;
+  final String label,description;
+  Tone(int channel,String label,int count,String description){
+   this.channel=channel;this.label=label;this.count=count;this.description=description;
+  }
+ }
+ static final class Summary {
+  int messages,owner;
+  final Map<String,Set<String>> hints=new LinkedHashMap<>();
+  final List<Tone> chats=new ArrayList<>();
+ }
+ static synchronized Summary summary(Context c)throws Exception{
   prune(c);
-  StringBuilder profile=new StringBuilder(),relations=new StringBuilder();
-  int contacts=0,messages=0,owner=0;
+  Summary result=new Summary();
   long cutoff=System.currentTimeMillis()-window(c);
-  HashSet<String> facts=new LinkedHashSet<>();
   for(String k:db(c).getAll().keySet()){
    if(!k.startsWith("t."))continue;
    JSONObject record=new JSONObject(Vault.open(db(c).getString(k,"")));
-   String app=Channels.names[record.getInt("channel")];
+   int channel=record.getInt("channel");
+   if(channel<0||channel>=Channels.names.length)continue;
    JSONArray rows=record.getJSONArray("rows");
    int count=0;
    for(int i=0;i<rows.length();i++)if(rows.getJSONObject(i).optLong("at")>=cutoff){
-    count++;if("owner".equals(rows.getJSONObject(i).optString("role")))owner++;
+    count++;if("owner".equals(rows.getJSONObject(i).optString("role")))result.owner++;
    }
    if(count==0)continue;
-   contacts++;messages+=count;
+   result.messages+=count;
    JSONObject learned=record.getJSONObject("facts");
    for(String[] f:PROFILE)if(learned.has(f[0])&&record.optLong(f[0]+"At")>=cutoff)
-    facts.add(f[0]+" · "+learned.getString(f[0]));
-   relations.append("\n\n").append(app).append("  ·  ").append(record.optString("label","Chat")).append("\n")
-    .append(count).append(" messages  ·  ").append(record.optLong("relAt")>=cutoff?record.optString("relationship","unknown"):"unknown");
+    result.hints.computeIfAbsent(f[0],key->new LinkedHashSet<>()).add(learned.getString(f[0]));
+   String tone=record.optLong("relAt")>=cutoff?record.optString("relationship","unknown"):"unknown";
+   result.chats.add(new Tone(channel,record.optString("label","Chat"),count,tone));
   }
-  for(String f:facts)profile.append("\n").append(f);
-  return contacts+" saved chats  ·  "+messages+" messages\n"+owner+" messages from you\n\nProfile hints"+(facts.isEmpty()?"\nWaiting for clear statements from your own messages.":profile.toString())+"\n\nChat tone"+(contacts==0?"\nNo stable chat IDs yet.":relations.toString());
+  result.chats.sort((a,b)->Integer.compare(b.count,a.count));
+  return result;
  }
 }

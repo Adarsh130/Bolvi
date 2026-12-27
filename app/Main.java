@@ -166,6 +166,13 @@ public class Main extends Activity {
   pill(info(guards,"OTP & banking filters","Skip detected sensitive alerts"),"Always on",blue(),SOFT);
   line(guards,0);pill(info(guards,"Group chats","Only personal chats are eligible"),"Skipped",blue(),SOFT);
   line(guards,0);info(guards,"Crash diagnostics","No automatic sharing. Feedback is sent manually.");
+  cap("Activity history");LinearLayout history=card();
+  setting(history,"Save sent replies","Keep outgoing reply text encrypted on this phone within the last 100 activity updates. Separate from chat memory.",p.getBoolean(ActivityLog.SAVE_REPLIES,true))
+   .setOnCheckedChangeListener((b,on)->p.edit().putBoolean(ActivityLog.SAVE_REPLIES,on).apply());
+  line(history,0);
+  full(button(history,"Clear saved replies",DANGER,WHITE,v->confirm("Clear saved replies?","Remove reply text from Home and Activity. Statuses, chat memory and messages in other apps stay unchanged.","Clear",()->{
+   ActivityLog.clearReplies(p);toast("Saved reply text cleared");
+  })));
   gap(box,16);LinearLayout support=card();
   menu(support,"messages","Report an AI reply","",0,0,v->report());line(support,0);
   menu(support,"document","Privacy policy & terms","",0,0,v->open(TERMS));
@@ -241,7 +248,7 @@ public class Main extends Activity {
   if(page==5&&profileFields!=null)try{collectProfile();out.putString("profileDraft",Vault.seal(form.toString()));}catch(Exception ignored){}
   out.putInt("screen",page);out.putInt("origin",historySource);super.onSaveInstanceState(out);}
  int historySource,profileOrigin;
- public void onBackPressed(){if(page>=NEWS){open(supportOrigin);return;}if(page==5){leaveProfile();return;}if(page==0||page==10)super.onBackPressed();else open(page==7?0:page==2?historySource:page>=3?1:0);}
+ public void onBackPressed(){if(page==LEARNED){open(4);return;}if(page>=NEWS&&page<=FEEDBACK){open(supportOrigin);return;}if(page==5){leaveProfile();return;}if(page==0||page==10)super.onBackPressed();else open(page==7?0:page==2?historySource:page>=3?1:0);}
  int page,filter=-1,appFilter=-1,limit=20;
  TextView memoryStatus,accessHint;
 
@@ -249,7 +256,7 @@ public class Main extends Activity {
  ScrollView viewport;
  void show(boolean config){open(config?1:0);}
  void open(int dest){
-  if(dest>=NEWS&&dest!=page){
+  if(dest>=NEWS&&dest<=FEEDBACK&&dest!=page){
    supportOrigin=restoreDraft==null?page:restoreDraft.getInt("supportOrigin",13);
    fullPolicy=restoreDraft!=null&&restoreDraft.getBoolean("fullPolicy");
   }
@@ -282,6 +289,7 @@ public class Main extends Activity {
   if(dest==5)profilePage(restoreDraft);else{editingProfile=false;form=null;profileFields=null;stage=0;}
   if(dest==11)cooldown();if(dest==12)appearance();if(dest==13)about();
   if(dest==NEWS)whatsNew();if(dest==TERMS)terms();if(dest==LICENSES)licenses();if(dest==FEEDBACK)feedback();
+  if(dest==LEARNED)learnedPage();
   if(primary||nested){
    LinearLayout dock=new LinearLayout(this);dock.setOrientation(1);dock.setClipToPadding(false);dock.setClipChildren(false);
    if(nested)root.addView(dock,lp(-1,-2));else body.addView(dock,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
@@ -368,7 +376,7 @@ public class Main extends Activity {
  boolean glassBars(){return p.getBoolean("glassBars",true);}
  int pink(){return dark?0xff401e23:0xfffdebec;}
  void subHeader(LinearLayout root){
-  String[] names={"","","","Gemini connection","Chat memory","My profile","Privacy","","Schedule","Excluded contacts","","Cooldown","Appearance","About","What’s new","Terms & privacy","Open-source licenses","Send feedback"};
+  String[] names={"","","","Gemini connection","Chat memory","My profile","Privacy","","Schedule","Excluded contacts","","Cooldown","Appearance","About","What’s new","Terms & privacy","Open-source licenses","Send feedback","Learned details"};
   LinearLayout bar=layout(root,true);bar.setPadding(dp(16),dp(10),dp(16),dp(10));
   bar.setBackgroundColor(glassBars()?(dark?0xff141415:0xfffafafc):WHITE);bar.setElevation(glassBars()?dp(2):0);
   LinearLayout back=layout(bar,true);back.setLayoutParams(lp(dp(48),dp(48)));back.setGravity(Gravity.CENTER);
@@ -467,7 +475,7 @@ public class Main extends Activity {
   setting(prefs,"Liquid glass bars","Translucent navigation and raised headers",glassBars()).setOnCheckedChangeListener((b,on)->{p.edit().putBoolean("glassBars",on).apply();open(12);});
   line(prefs,0);setting(prefs,"Haptic feedback","Subtle vibration on taps",p.getBoolean("haptics",true)).setOnCheckedChangeListener((b,on)->{p.edit().putBoolean("haptics",on).apply();open(12);});
  }
- private static final int NEWS=14, TERMS=15, LICENSES=16, FEEDBACK=17;
+ private static final int NEWS=14, TERMS=15, LICENSES=16, FEEDBACK=17, LEARNED=18;
  int supportOrigin=13,feedbackTopic;
  boolean fullPolicy;
  EditText feedbackText;
@@ -504,12 +512,18 @@ public class Main extends Activity {
  }
  void whatsNew(){
   LinearLayout current=releaseGroup(appVersion().versionName,"Installed",true);
+  releaseItem(current,"memory","Learned details","Open View learned details in Chat memory for a full page of profile hints, message counts and chat tones.");
+  gap(box,18);current=releaseGroup("2.1.6","Earlier release",false);
+  releaseItem(current,"messages","Reply details","Tap a reply to open its details in the center of the screen. Contact controls now have their own confirmation.");
+  gap(box,18);current=releaseGroup("2.1.5","Earlier release",false);
+  releaseItem(current,"messages","View sent replies","Tap View reply on Home or in Activity to read a new outgoing reply. Manage saved replies in Settings under Privacy.");
+  gap(box,18);current=releaseGroup("2.1.4","Earlier release",false);
   releaseItem(current,"bolt","More replies per minute","Bolvi can start up to "+Rules.REPLY_ATTEMPTS_PER_MINUTE+" replies per minute across all apps, up from 5. Gemini quotas and contact cooldowns still apply.");
   line(current,0);
   releaseItem(current,"spark","A new support hub","Find release notes, privacy information, licenses and feedback in About.");
   line(current,0);releaseItem(current,"mail","Feedback by topic","Report a bug, suggest an idea or tell us how a reply felt. Choose whether to include app and Android versions.");
   line(current,0);releaseItem(current,"document","Privacy at a glance","Read a short summary or open the full policy for details on data and controls.");
-  gap(box,18);LinearLayout previous=releaseGroup("2.1.3","Previous release",false);
+  gap(box,18);LinearLayout previous=releaseGroup("2.1.3","Earlier release",false);
   info(previous,"View your saved profile","Check your details without opening a form. Tap Edit profile to make changes.");
   gap(box,18);LinearLayout earlier=releaseGroup("2.1.2","Earlier release",false);
   info(earlier,"App icons & themes","Recognize connected apps by their icons. Change the theme in Settings under Appearance.");
@@ -709,13 +723,21 @@ public class Main extends Activity {
   boolean on=b.isChecked();GradientDrawable shape=shape(on?blue():subtle(),40);if(!on)shape.setStroke(1,DIV);b.setBackground(shape);b.setTextColor(on?Color.WHITE:MUTED);
  }
  String contactLabel(String id){
-  try{return Vault.open(p.getString("who."+id,""))+" · "+id.substring(2,8);}catch(Exception e){return "Unavailable contact";}
+  try{return Vault.open(p.getString("who."+id,""))+(id.length()>=8?" · "+id.substring(2,8):"");}catch(Exception e){return "Unavailable contact";}
  }
  void exclude(String id){
   if(!p.contains("who."+id)){toast("No stable recent identity available");return;}
   boolean blocked=p.getBoolean("block."+id,false);
-  confirm(blocked?"Allow this contact?":"Exclude this contact?",contactLabel(id),blocked?"Allow":"Exclude",()->{
-   Controls.edit(p).putBoolean("block."+id,!blocked).apply();open(page);
+  LinearLayout content=popupContent();
+  glyph(content,"profile",blocked?blue():DANGER,blocked?SOFT:pink(),46);
+  gap(content,12);centerLabel(content,blocked?"Allow this contact?":"Exclude this contact?",22,INK,true);
+  gap(content,8);centerLabel(content,contactLabel(id),15,INK,true);
+  gap(content,10);centerLabel(content,blocked?"Bolvi can reply again when your other settings allow it.":"Bolvi will skip this chat. You can allow it again in Excluded contacts.",14,MUTED,false);
+  showPopup(content,"Cancel",blocked?"Allow":"Exclude",blocked?blue():DANGER,()->{
+   if(!p.contains("who."+id)){toast("Contact unavailable");return;}
+   Controls.edit(p).putBoolean("block."+id,!blocked).apply();
+   if(page==9)open(9);else recent();
+   toast(blocked?"Contact allowed":"Contact excluded");
   });
  }
  void watch(EditText field,Runnable update){
@@ -894,6 +916,64 @@ public class Main extends Activity {
   long minutes=Math.max(0,(System.currentTimeMillis()-time)/60000);
   return minutes==0?"Now":minutes<60?minutes+"m ago":minutes<1440?minutes/60+"h ago":minutes/1440+"d ago";
  }
+ LinearLayout popupContent(){
+  LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.VERTICAL);
+  body.setGravity(Gravity.CENTER_HORIZONTAL);body.setPadding(dp(20),dp(22),dp(20),dp(20));return body;
+ }
+ void centerLabel(LinearLayout body,String value,int size,int color,boolean bold){
+  TextView label=txt(body,value,size,color,bold);label.setGravity(Gravity.CENTER);full(label);
+ }
+ void showPopup(LinearLayout body,String close,String action,int tint,Runnable confirmAction){
+  Dialog dialog=new Dialog(this);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+  Window window=dialog.getWindow();window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+  window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));window.setGravity(Gravity.CENTER);
+  window.setDimAmount(.42f);
+  LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+  panel.setBackground(shape(WHITE,26));panel.setClipToOutline(true);
+  ScrollView scroll=new ScrollView(this){
+   protected void onMeasure(int width,int height){
+    int max=(int)(getResources().getDisplayMetrics().heightPixels*.62f);
+    super.onMeasure(width,MeasureSpec.makeMeasureSpec(Math.min(max,MeasureSpec.getSize(height)),MeasureSpec.AT_MOST));
+   }
+  };
+  scroll.addView(body);panel.addView(scroll,lp(-1,-2));line(panel,0);
+  LinearLayout actions=layout(panel,true);actions.setBaselineAligned(false);
+  TextView dismiss=button(actions,close,blue(),0,v->dialog.dismiss());weight(dismiss);dismiss.setMinHeight(dp(54));
+  if(confirmAction!=null){
+   View divider=new View(this);divider.setBackgroundColor(DIV);actions.addView(divider,lp(1,-1));
+   TextView apply=button(actions,action,tint,0,v->{dialog.dismiss();confirmAction.run();});
+   weight(apply);apply.setMinHeight(dp(54));
+  }
+  dialog.setContentView(panel);dialog.setCanceledOnTouchOutside(true);dialog.show();
+  window.setLayout(Math.min(dp(352),getResources().getDisplayMetrics().widthPixels-dp(44)),-2);
+  if(motion()){
+   panel.setScaleX(.95f);panel.setScaleY(.95f);panel.setAlpha(.6f);
+   panel.animate().scaleX(1).scaleY(1).alpha(1).setDuration(160).start();
+  }
+ }
+ void viewReply(ActivityLog.Item item){
+  boolean known=p.contains("who."+item.contact),blocked=p.getBoolean("block."+item.contact,false);
+  LinearLayout content=popupContent();socialIcon(content,item.app,44);gap(content,10);
+  String title=Channels.names[item.app];
+  if(known)try{
+   String label=Vault.open(p.getString("who."+item.contact,""));
+   int split=label.indexOf(" · ");if(split>=0&&split+3<label.length())title=label.substring(split+3);
+  }catch(Exception ignored){}
+  centerLabel(content,title,23,INK,true);gap(content,4);
+  centerLabel(content,(known?Channels.names[item.app]+" · ":"")+android.text.format.DateFormat.format("dd MMM, HH:mm",item.at),13,MUTED,false);
+  gap(content,18);
+  String answer=null;
+  if(!item.sealedReply.isEmpty())try{answer=Vault.open(item.sealedReply);}catch(Exception ignored){}
+  if(answer!=null){
+   LinearLayout bubble=layout(content,false);bubble.setBackground(shape(SOFT,18));bubble.setPadding(dp(16),dp(13),dp(16),dp(15));
+   txt(bubble,"Bolvi reply",13,blue(),true);gap(bubble,6);txt(bubble,answer,17,INK,false);
+  }else{
+   centerLabel(content,item.kind==0?"Reply text unavailable":ActivityLog.labels[item.kind],17,INK,true);gap(content,5);
+   centerLabel(content,item.kind!=0?item.detail():item.sealedReply.isEmpty()?"No reply text was saved for this entry.":"This encrypted reply could not be opened.",14,MUTED,false);
+  }
+  if(item.kind==0){gap(content,14);centerLabel(content,"Passed to "+Channels.names[item.app]+". Check the chat for delivery.",13,MUTED,false);}
+  showPopup(content,"Done",blocked?"Allow":"Exclude",blocked?blue():DANGER,known?()->exclude(item.contact):null);
+ }
  void recent(){
   events.removeAllViews();
   List<ActivityLog.Item> all=new ArrayList<>(ActivityLog.load(p));
@@ -928,12 +1008,13 @@ public class Main extends Activity {
    if(page==2)txt(name,stamp,12,MUTED,true).setTypeface(mono);
    else txt(name,"● "+ActivityLog.labels[item.kind],12,item.kind==0?GREEN:item.kind==3?blue():DANGER,true);
    gap(center,4);LinearLayout description=layout(center,true);
-   weight(txt(description,item.kind==0?"Reply passed to app":item.detail(),14,page==2&&item.kind==2?DANGER:MUTED,false));
+   boolean hasReply=!item.sealedReply.isEmpty();
+   weight(txt(description,hasReply?"View reply":item.detail(),14,hasReply?blue():page==2&&item.kind==2?DANGER:MUTED,hasReply));
    if(page==0){gap(description,8);txt(description,stamp,12,MUTED,false);}
-   if(p.contains("who."+item.contact)){
-    r.setContentDescription(apps[item.app]+" · "+item.detail()+" · "+stamp+". Contact options");
-    press(r,v->exclude(item.contact));
-    glyph(r,"next",MUTED,0,19);
+   if(item.kind==0||p.contains("who."+item.contact)){
+    String action=hasReply?"View reply":item.kind==0?"Reply details":"Activity details";
+    r.setContentDescription(apps[item.app]+" · "+action+" · "+stamp);
+    press(r,v->viewReply(item));glyph(r,"next",hasReply?blue():MUTED,0,19);
    }
    visible++;
   }
@@ -1360,6 +1441,63 @@ public class Main extends Activity {
  }
 
  String contextLabel(int days){return days==1?"24 hours":days+" days";}
+ void memoryStat(LinearLayout row,int count,String label){
+  LinearLayout col=layout(row,false);weight(col);col.setGravity(Gravity.CENTER_HORIZONTAL);
+  txt(col,String.valueOf(count),24,blue(),true);gap(col,3);
+  centerLabel(col,label,12,MUTED,true);
+ }
+ void learnedPage(){
+  LinearLayout target=box;
+  LinearLayout loading=card();info(loading,"Loading details…","Reading saved chats on this phone.");
+  new Thread(()->{
+   Memory.Summary result=null;
+   try{result=Memory.summary(this);}catch(Exception ignored){}
+   Memory.Summary data=result;
+   runOnUiThread(()->{
+    if(box!=target||isFinishing()||isDestroyed())return;
+    target.removeView(loading);
+    if(data!=null){learnedDetails(data);return;}
+    overview("memory","Memory unavailable","Could not read the saved details on this phone.");
+    gap(box,16);full(button(box,"Try again",blue(),WHITE,v->open(LEARNED)));
+   });
+  }).start();
+ }
+ LinearLayout learnedSection(String name){
+  cap(name);LinearLayout section=card();
+  section.setPadding(dp(16),dp(16),dp(16),dp(16));return section;
+ }
+ void learnedDetails(Memory.Summary data){
+  LinearLayout summary=card();gap(summary,9);
+  LinearLayout header=layout(summary,true);glyph(header,"memory",blue(),SOFT,40);gap(header,12);
+  LinearLayout caption=layout(header,false);weight(caption);
+  txt(caption,"Last "+contextLabel(p.getInt("contextDays",30)),19,INK,true);gap(caption,3);
+  txt(caption,Memory.enabled(this)?"Saved on this phone":"Learning paused",14,MUTED,false);
+  gap(summary,14);line(summary,0);LinearLayout stats=layout(summary,true);
+  stats.setPadding(0,dp(12),0,dp(10));
+  memoryStat(stats,data.chats.size(),"Chats");memoryStat(stats,data.messages,"Messages");memoryStat(stats,data.owner,"From you");
+  if(data.chats.isEmpty()){
+   gap(box,16);overview("messages","No chats in this window",Memory.enabled(this)?"Profile hints and tone estimates will appear here after eligible chats are saved.":"Choose a time window in Chat memory to resume learning.");
+  }else{
+   LinearLayout hints=learnedSection("Profile hints");
+   if(data.hints.isEmpty())txt(hints,"No hints yet. Bolvi looks for clear statements in your own messages.",14,MUTED,false);
+   for(Map.Entry<String,Set<String>> entry:data.hints.entrySet()){
+    if(hints.getChildCount()>0){gap(hints,10);line(hints,0);gap(hints,10);}
+    String key=entry.getKey();
+    txt(hints,Character.toUpperCase(key.charAt(0))+key.substring(1),13,blue(),true);
+    gap(hints,3);txt(hints,android.text.TextUtils.join(" · ",entry.getValue()),15,INK,false);
+   }
+   LinearLayout tones=learnedSection("Chat tone");
+   for(Memory.Tone chat:data.chats){
+    if(tones.getChildCount()>0){gap(tones,11);line(tones,0);gap(tones,11);}
+    LinearLayout row=layout(tones,true);socialIcon(row,chat.channel,32);gap(row,10);
+    LinearLayout copy=layout(row,false);weight(copy);
+    txt(copy,chat.label,16,INK,true);gap(copy,3);
+    String tone=chat.description.equals("unknown")?"No estimate yet":chat.description;
+    txt(copy,chat.count+(chat.count==1?" message · ":" messages · ")+tone,13,MUTED,false);
+   }
+   note("Tone is estimated from recent messages.");
+  }
+ }
  void memoryPage(){
   boolean enabled=Memory.enabled(this);int days=p.getInt("contextDays",30);
   int chats=0;long bytes=0;
@@ -1373,18 +1511,7 @@ public class Main extends Activity {
    p.edit().putBoolean("remember",i!=3).putInt("contextDays",next).putLong("memoryRevision",System.currentTimeMillis()).apply();open(4);
   });
   gap(box,16);LinearLayout mem=card();
-  full(button(mem,"View learned details",PURPLE,WHITE,v->{
-   new Thread(()->{
-    try{
-     String details=Memory.summary(this);
-     runOnUiThread(()->{
-      if(page!=4||isFinishing()||isDestroyed())return;
-      AlertDialog dlg=new AlertDialog.Builder(this).setTitle("On this phone").setMessage(details).setPositiveButton("Close",null).create();
-      dlg.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);dlg.show();
-     });
-    }catch(Exception err){runOnUiThread(()->toast("Memory unavailable"));}
-   }).start();
-  }));
+  menu(mem,"memory","View learned details","",blue(),SOFT,v->open(LEARNED));
   gap(box,18);full(button(box,"Clear cached chat memory",DANGER,pink(),v->new AlertDialog.Builder(this).setTitle("Forget all saved chats?").setMessage("Removes profile hints, relationships and history from this app. New messages can still be learned.").setNegativeButton("Cancel",null).setPositiveButton("Clear",(d,w)->{Memory.clear(this);open(4);toast("Memory cleared");}).show()));
   note("Gemini can use up to 10 previous notification messages from the same chat. Changing the window or pausing does not erase saved chats. Up to 20 messages per chat and 100 chats are stored locally, with stale chats pruned after 30 days.");
  }

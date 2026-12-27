@@ -2,8 +2,8 @@
   <img src="store/icon-512.png" width="92" alt="Bolvi app icon">
   <h1>Bolvi</h1>
   <p><strong>AI replies for WhatsApp, Instagram and Facebook Messenger on Android</strong></p>
-  <p>Version 2.1.4 &nbsp;·&nbsp; Android 9+ &nbsp;·&nbsp; Hindi, Hinglish and English</p>
-  <p><a href="https://github.com/Adarsh130/Bolvi/releases/download/v2.1.4/Bolvi-2.1.4.apk"><strong>Download the Android APK</strong></a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#setup">Setup</a></p>
+  <p>Version 2.1.8 &nbsp;·&nbsp; Android 9+ &nbsp;·&nbsp; Hindi, Hinglish and English</p>
+  <p><a href="https://github.com/Adarsh130/Bolvi/releases/download/v2.1.8/Bolvi-2.1.8.apk"><strong>Download the Android APK</strong></a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#setup">Setup</a></p>
 </div>
 
 Bolvi uses Google Gemini to draft replies to **one-to-one text messages**. You choose which apps it handles, how replies should sound and when it can respond. Review each draft yourself or let Bolvi send replies automatically during your working hours.
@@ -34,9 +34,15 @@ When a supported app shows a new message with a **Reply** button, Bolvi checks y
 | Excluded contacts | Exclude a recognized chat from Activity or manage recent contacts in Settings. |
 | Reply spacing | Set a delay of 1, 5, 15 or 60 minutes per contact. Choose Instant for no added delay. Optional batching waits eight seconds for rapid messages. |
 | Takeover cooldown | Pause one chat for 15, 30 or 60 minutes after you reply yourself. Detection depends on Android showing your outgoing message. |
-| Activity | Filter the last 100 updates by app and result. **Replied** means the messaging app accepted the handoff. Check the conversation for delivery. |
+| Activity | Filter the last 100 updates by app and result. **Replied** means the messaging app accepted the handoff. Tap **View reply** on new replies to read the outgoing text. Check the conversation for delivery. |
 
 Bolvi can start **15 reply attempts per minute** across all connected apps. Attempts count even when generation fails. Your Gemini quota and per-contact cooldown still apply.
+
+### Review replies and chat memory
+
+- **Home or Activity → View reply** opens a saved outgoing message with the app, time and contact when available. Older entries without saved text show a status. Excluding a contact requires a separate confirmation.
+- **Settings → Chat memory → View learned details** opens a full page showing chat and message counts for the selected time window, profile hints and estimated tone by chat. The back arrow returns to Chat memory.
+- **Settings → Privacy → Save sent replies** controls future reply storage. **Clear saved replies** removes saved reply text while preserving activity statuses. Chat memory and messages in the original messaging apps are separate.
 
 ## Screenshots
 
@@ -45,6 +51,8 @@ Captured on a **Realme 7** using an offline demo build. The profile, messages, c
 | Home | Activity | Preview |
 | :---: | :---: | :---: |
 | [![Home with app switches and the resume button](docs/screenshots/home.png)](docs/screenshots/home.png) | [![Activity ring and recent replies](docs/screenshots/activity.png)](docs/screenshots/activity.png) | [![Hinglish preview with tone and language controls](docs/screenshots/preview.png)](docs/screenshots/preview.png) |
+| **Saved reply** | **Chat memory** | **Learned details** |
+| [![Centered reply with separate contact action](docs/screenshots/reply.png)](docs/screenshots/reply.png) | [![Chat memory and context options](docs/screenshots/memory.png)](docs/screenshots/memory.png) | [![Profile hints and chat tones](docs/screenshots/learned.png)](docs/screenshots/learned.png) |
 | **Settings** | **Profile** | **Schedule** |
 | [![Reply settings in dark mode](docs/screenshots/settings.png)](docs/screenshots/settings.png) | [![Saved profile with Edit profile button](docs/screenshots/profile.png)](docs/screenshots/profile.png) | [![Schedule with start time, end time and weekdays](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) |
 | **Cooldown** | **About** | **Feedback** |
@@ -55,7 +63,7 @@ Captured on a **Realme 7** using an offline demo build. The profile, messages, c
 You’ll need **Android 9 or newer**, internet access, a Gemini API key and at least one supported messaging app with notifications and inline replies enabled. Bolvi is intended for professional users aged 18 or older.
 
 1. Open the [official Bolvi releases](https://github.com/Adarsh130/Bolvi/releases) on your Android phone.
-2. [Download Bolvi-2.1.4.apk](https://github.com/Adarsh130/Bolvi/releases/download/v2.1.4/Bolvi-2.1.4.apk) or choose **Bolvi-2.1.4.apk** under **Assets** on the [release page](https://github.com/Adarsh130/Bolvi/releases/tag/v2.1.4).
+2. [Download Bolvi-2.1.8.apk](https://github.com/Adarsh130/Bolvi/releases/download/v2.1.8/Bolvi-2.1.8.apk) or choose **Bolvi-2.1.8.apk** under **Assets** on the [release page](https://github.com/Adarsh130/Bolvi/releases/tag/v2.1.8).
 3. Open the APK from **Downloads**. If Android asks, allow installation from the browser or file manager you used. You can switch that permission off after installation.
 4. Tap **Install** or **Update**. Updating an existing installation preserves your settings, so check Home to see whether replies are already active.
 
@@ -82,7 +90,7 @@ Choose Light, Dark or System in **Settings → Appearance**. Open **Settings →
 
 ### Your data
 
-Bolvi encrypts your API key, profile and saved chat contents on your phone. Gemini receives eligible message text, reply preferences and any permitted profile or memory context. Pausing memory stops learning and recall. To delete saved threads, choose **Settings → Chat memory → Clear cached chat memory**. You can withdraw consent or erase local data under **Settings → Privacy**.
+Bolvi encrypts your API key, profile and saved chat contents on your phone. Gemini receives eligible message text, reply preferences and any permitted profile or memory context. Pausing memory stops learning and recall. To delete saved threads, choose **Settings → Chat memory → Clear cached chat memory**. Sent replies are encrypted locally by default within the last 100 activity updates. You can stop saving replies, clear their text, withdraw consent or erase local data under **Settings → Privacy**.
 
 ---
 
