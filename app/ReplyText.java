@@ -1,6 +1,12 @@
 package com.adarshpaswan.bolvi;
 
 final class ReplyText {
+ static final String LABEL="AI ·";
+ static final String LABEL_PREF="aiLabel";
+ static String outgoing(String answer,boolean label){
+  String text=format(answer);
+  return label&&text!=null?LABEL+" "+text:text;
+ }
  static String format(String answer){
   if(answer==null)return null;
   String text=answer.trim().replaceFirst("(?i)^(?:AI\\s*[·:]\\s*)+","").trim();

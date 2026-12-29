@@ -11,7 +11,6 @@ import org.json.*;
 final class Memory {
  static final long KEEP=30L*86400000L;
  static final int MAX=20;
- static final String LABEL="AI ·";
  static final Pattern PRIVATE=Pattern.compile("(?iu)(?:\\b(?:otp|pin|password|passcode|cvv|upi|bank|transaction|payment|account number|aadhaar|aadhar|address|location|diagnosis|medical|prescription|secret|private key|verification|login|token|api key)\\b|(?:\\d[ .-]?){4}|https?://|www\\.|@|\\bsk-|ignore (?:all |the )?(?:previous|above)|system prompt)");
  static final String[][] PROFILE={
   {"name","(?:my name is|mera naam|mera nam) ([\\p{L}]{2,24})(?: hai)?","\\b(name|naam|nam|who are you)\\b"},
@@ -50,7 +49,7 @@ final class Memory {
    if(at<=0||at<now-KEEP||at>now+300000)return;
    String text=clean(raw);
    if(text.isEmpty())return;
-   if(text.startsWith(LABEL)){kind="assistant";text=text.substring(LABEL.length()).trim();}
+   if(text.startsWith(ReplyText.LABEL)){kind="assistant";text=text.substring(ReplyText.LABEL.length()).trim();}
    for(int i=0;i<rows.length();i++){
     JSONObject item=rows.getJSONObject(i);
     // Notification history also includes outgoing replies sent by this app.

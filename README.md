@@ -2,8 +2,8 @@
   <img src="store/icon-512.png" width="92" alt="Bolvi app icon">
   <h1>Bolvi</h1>
   <p><strong>AI replies for WhatsApp, Instagram and Facebook Messenger on Android</strong></p>
-  <p>Version 2.1.8 &nbsp;·&nbsp; Android 9+ &nbsp;·&nbsp; Hindi, Hinglish and English</p>
-  <p><a href="https://github.com/Adarsh130/Bolvi/releases/download/v2.1.8/Bolvi-2.1.8.apk"><strong>Download the Android APK</strong></a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#setup">Setup</a></p>
+  <p>Version 2.1.9 &nbsp;·&nbsp; Android 9+ &nbsp;·&nbsp; Hindi, Hinglish and English</p>
+  <p><a href="https://github.com/Adarsh130/Bolvi/releases/download/v2.1.9/Bolvi-2.1.9.apk"><strong>Download the Android APK</strong></a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#setup">Setup</a></p>
 </div>
 
 Bolvi uses Google Gemini to draft replies to **one-to-one text messages**. You choose which apps it handles, how replies should sound and when it can respond. Review each draft yourself or let Bolvi send replies automatically during your working hours.
@@ -22,6 +22,7 @@ When a supported app shows a new message with a **Reply** button, Bolvi checks y
 
 ### Make replies sound like you
 
+- **AI label** — In **Settings → Auto-reply behavior → AI label**, turn on the optional prefix to show **AI · Haan bhai 😊** instead of **Haan bhai 😊**. It starts off and applies to new replies across all connected apps, approval drafts and Preview. Existing drafts and saved replies keep their original text.
 - **Tone and language** — Match the sender’s style or choose Friendly or Professional. Set Hindi, Hinglish or English, and add preferences such as “Keep replies short, use aap and avoid emojis.”
 - **Preview** — Try a sample conversation or type a fictional message of up to 600 characters. Compare tones and languages without changing your saved profile or sending a message to a contact.
 - **Optional chat memory** — Bolvi can use up to 10 earlier messages from the same chat to understand references. Choose a 24-hour, 7-day or 30-day context window. It learns from notification history available on your phone and cannot import your entire inbox.
@@ -63,7 +64,7 @@ Captured on a **Realme 7** using an offline demo build. The profile, messages, c
 You’ll need **Android 9 or newer**, internet access, a Gemini API key and at least one supported messaging app with notifications and inline replies enabled. Bolvi is intended for professional users aged 18 or older.
 
 1. Open the [official Bolvi releases](https://github.com/Adarsh130/Bolvi/releases) on your Android phone.
-2. [Download Bolvi-2.1.8.apk](https://github.com/Adarsh130/Bolvi/releases/download/v2.1.8/Bolvi-2.1.8.apk) or choose **Bolvi-2.1.8.apk** under **Assets** on the [release page](https://github.com/Adarsh130/Bolvi/releases/tag/v2.1.8).
+2. [Download Bolvi-2.1.9.apk](https://github.com/Adarsh130/Bolvi/releases/download/v2.1.9/Bolvi-2.1.9.apk) or choose **Bolvi-2.1.9.apk** under **Assets** on the [release page](https://github.com/Adarsh130/Bolvi/releases/tag/v2.1.9).
 3. Open the APK from **Downloads**. If Android asks, allow installation from the browser or file manager you used. You can switch that permission off after installation.
 4. Tap **Install** or **Update**. Updating an existing installation preserves your settings, so check Home to see whether replies are already active.
 

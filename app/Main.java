@@ -512,6 +512,8 @@ public class Main extends Activity {
  }
  void whatsNew(){
   LinearLayout current=releaseGroup(appVersion().versionName,"Installed",true);
+  releaseItem(current,"spark","Optional AI label","Turn on AI label in Settings to prefix new replies with AI · across all connected apps.");
+  gap(box,18);current=releaseGroup("2.1.8","Earlier release",false);
   releaseItem(current,"memory","Learned details","Open View learned details in Chat memory for a full page of profile hints, message counts and chat tones.");
   gap(box,18);current=releaseGroup("2.1.6","Earlier release",false);
   releaseItem(current,"messages","Reply details","Tap a reply to open its details in the center of the screen. Contact controls now have their own confirmation.");
@@ -823,7 +825,11 @@ public class Main extends Activity {
   identity.setBackground(new RippleDrawable(ColorStateList.valueOf(0x160078ff),null,shape(WHITE,16)));
   cap("Auto-reply behavior");LinearLayout rules=card();
   menu(rules,"settings","Reply mode",mode()+(Controls.approve(p)&&!Drafts.enabled(this)?" · In-app only":""),PURPLE,SOFT,v->changeMode());
-  line(rules,46);menu(rules,"profile","Excluded contacts",excluded+(excluded==1?" contact":" contacts"),0xffe35344,SOFT,v->open(9));
+  line(rules,0);
+  setting(rules,"AI label","Add “"+ReplyText.LABEL+"” before new replies in all apps.",p.getBoolean(ReplyText.LABEL_PREF,false))
+   .setOnCheckedChangeListener((button,on)->p.edit().putBoolean(ReplyText.LABEL_PREF,on).apply());
+  line(rules,0);
+  menu(rules,"profile","Excluded contacts",excluded+(excluded==1?" contact":" contacts"),0xffe35344,SOFT,v->open(9));
   int cool=p.getInt("cool",0),wait=p.getInt("between",0);
   line(rules,46);menu(rules,"clock","Cooldown",wait>0?wait+" min":cool>0?cool+" min after you":p.getBoolean("batch",false)?"Batching":"Off",0,0,v->open(11));
   line(rules,46);menu(rules,"calendar","Schedule",hours(),0xff5856d6,SOFT,v->open(8));
@@ -1614,7 +1620,8 @@ public class Main extends Activity {
     String payload=i==0?new org.json.JSONObject().put("incoming",sample).put("recent",new org.json.JSONArray().put(new org.json.JSONObject().put("role","owner").put("text","navy blue final hai"))).toString():sample;
     payload=OwnerProfile.compose(OwnerProfile.read(p).put("tone",tone).put("language",language),sample,i==0?payload:null);
     String secret=Vault.open(p.getString("sealed","")),body=payload;
-    String r=GeminiRetry.run(timeout->Listener.request(secret,body,platform,timeout),()->Controls.open(p),Thread::sleep,System.currentTimeMillis()+60000);
+    String generated=GeminiRetry.run(timeout->Listener.request(secret,body,platform,timeout),()->Controls.open(p),Thread::sleep,System.currentTimeMillis()+60000);
+    String r=ReplyText.outgoing(generated,p.getBoolean(ReplyText.LABEL_PREF,false));
     runOnUiThread(()->{if(attempt==check)info.setText(r==null?"No reply suggested.":r);});
    }catch(Exception e){runOnUiThread(()->{if(attempt==check)info.setText(Listener.error(e));});}
    finally{runOnUiThread(()->{

@@ -229,7 +229,7 @@ public class Listener extends NotificationListenerService{
    else status(ch,"Skipped · "+inspect(this,n,start,null));
    return;
   }
-  if(Memory.clean(text).isEmpty()||text.length()>1500||text.startsWith("AI ·")||text.matches("(?is).*(\\b(otp|password|pin|verification code|upi)\\b|[0-9]{4,}).*")){ActivityLog.record(p,ch,"Skipped sensitive, long or AI message",who);return;}
+  if(Memory.clean(text).isEmpty()||text.length()>1500||text.startsWith(ReplyText.LABEL)||text.matches("(?is).*(\\b(otp|password|pin|verification code|upi)\\b|[0-9]{4,}).*")){ActivityLog.record(p,ch,"Skipped sensitive, long or AI message",who);return;}
   String token=UUID.nameUUIDFromBytes((s.getKey()+"|"+messageTime(n)+"|"+text).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
   String slot="seen"+Math.floorMod(id.hashCode(),128);
   if(token.equals(p.getString(slot,""))&&System.currentTimeMillis()-p.getLong(slot+"time",0)<120000)return;
@@ -257,12 +257,14 @@ public class Listener extends NotificationListenerService{
      final Memory.Chat thread=chat;
      if(!active(start,g,id,ch,since)||epoch!=Memory.epoch(this)||revision!=p.getLong("memoryRevision",0))return;
      final String payload=OwnerProfile.payload(p,text,thread==null?null:inputText);
-     final String answer=GeminiRetry.run(timeout->request(secret,payload,Channels.names[ch],timeout),
+     String generated=GeminiRetry.run(timeout->request(secret,payload,Channels.names[ch],timeout),
       ()->active(start,g,id,ch,since)&&epoch==Memory.epoch(this)&&revision==p.getLong("memoryRevision",0)&&stillCurrent(s),
       ms->{
        main.post(()->{if(active(start,g,id,ch,since))ActivityLog.record(p,ch,"Retrying Gemini",who);});
        Thread.sleep(ms);
       },s.getPostTime()+86000L);
+     // Freeze the displayed text so approval, handoff and history always match.
+     final String answer=ReplyText.outgoing(generated,p.getBoolean(ReplyText.LABEL_PREF,false));
      final String sealedReply=ActivityLog.prepareReply(p,answer);
      main.post(()->{
       if(!active(start,g,id,ch,since)||epoch!=Memory.epoch(this)||revision!=p.getLong("memoryRevision",0))return;
